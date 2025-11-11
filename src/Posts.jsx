@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PostDetail } from "./PostDetail";
-import { deletePost, fetchPosts } from "./api";
+import { deletePost, fetchPosts, updatePost } from "./api";
 const maxPostPage = 10;
 
 export function Posts() {
@@ -15,6 +15,9 @@ export function Posts() {
     queryFn: () => fetchPosts(currentPage),
   });
 
+  const updateMutation = useMutation({
+    mutationFn: postId => updatePost(postId),
+  });
   const deleteMutation = useMutation({
     mutationFn: postId => deletePost(postId),
   });
@@ -46,6 +49,7 @@ export function Posts() {
             key={post.id}
             className="post-title"
             onClick={() => {
+              updateMutation.reset();
               deleteMutation.reset();
               setSelectedPost(post);
             }}
@@ -75,7 +79,11 @@ export function Posts() {
       </div>
       <hr />
       {selectedPost && (
-        <PostDetail post={selectedPost} deleteMutation={deleteMutation} />
+        <PostDetail
+          post={selectedPost}
+          updateMutation={updateMutation}
+          deleteMutation={deleteMutation}
+        />
       )}
     </>
   );
